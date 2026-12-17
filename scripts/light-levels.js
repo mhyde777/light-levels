@@ -1,7 +1,9 @@
-// light-levels.js v1.2.0 — per-user overlay of 5e light levels (Foundry v14)
+// light-levels.js v1.3.0 — per-user overlay of 5e light levels (Foundry v14)
 // v1.1.0: badge above your tokens with the light level at the token's own elevation.
 // v1.1.1: bright/dim judged by true 3D distance to the light (5e spheres), not flat map distance.
 // v1.2.0: the per-token label is now a small icon in the token's bottom-right corner (no text, no elevation).
+// v1.3.0: the icon is replaced by a labelled pill (Bright / Dim / Dark / Magic dark) under the token's name,
+//         drawn above every token so bars, effects and neighbouring tokens can't cover it.
 //
 // Each grid square is tinted by what Foundry's own lighting says at its centre:
 //   bright (yellow)  — inside a light's bright radius, or Global Illumination (with "Bright" ticked) is on
@@ -110,39 +112,43 @@ function badgeTokens() {
 
 function renderBadges() {
   if (!canvas.ready || !labels || labels.destroyed) return;
-  for (const c of labels.removeChildren()) c.destroy();
+  for (const c of labels.removeChildren()) c.destroy({ children: true });
   if (!isOn()) return;
   for (const t of badgeTokens()) {
     const key = classify({ x: t.center.x, y: t.center.y, elevation: t.document.elevation ?? 0 });
-    const r = Math.max(9, canvas.grid.size * 0.12);
-    // Bottom-right corner, inside the token: clear of the elevation (top), name (below), effects (left).
-    labels.addChild(drawIcon(key, r, t.x + t.w - r - 2, t.y + t.h - r - 2));
+    labels.addChild(drawLabel(t, key));
   }
 }
 
-/* Light icon: bright = yellow sun, dim = half-lit disc, darkness = dark disc, magical darkness = purple ring. */
-function drawIcon(key, r, x, y) {
-  const g = new PIXI.Graphics();
-  g.position.set(x, y);
-  const yellow = LEVELS.bright.color;
-  g.lineStyle(2, 0x000000, 0.9);
-  if (key === "bright") {
-    for (let a = 0; a < 8; a++) {               // rays
-      const ang = a * Math.PI / 4;
-      g.lineStyle(2, yellow, 1).moveTo(Math.cos(ang) * r * 0.75, Math.sin(ang) * r * 0.75)
-        .lineTo(Math.cos(ang) * r * 1.15, Math.sin(ang) * r * 1.15);
-    }
-    g.lineStyle(2, 0x000000, 0.9).beginFill(yellow).drawCircle(0, 0, r * 0.6).endFill();
-  } else if (key === "dim") {
-    g.beginFill(0x1a1a24).drawCircle(0, 0, r).endFill();
-    g.lineStyle(0).beginFill(LEVELS.dim.color).arc(0, 0, r - 1, -Math.PI / 2, Math.PI / 2).closePath().endFill();
-  } else if (key === "dark") {
-    g.lineStyle(2, 0x888888, 1).beginFill(0x0a0a10).drawCircle(0, 0, r).endFill();
-  } else {
-    g.lineStyle(3, LEVELS.magic.color, 1).beginFill(0x000000).drawCircle(0, 0, r).endFill();
-    g.lineStyle(0).beginFill(LEVELS.magic.color).drawCircle(0, 0, r * 0.3).endFill();
-  }
-  return g;
+/* Light label: a pill with the light level's name, in the overlay's colour, centred under the token's
+   nameplate. The space for the name is kept even while the name is hidden, so the pill doesn't jump on hover. */
+const PILL_TEXT = { bright: "Bright", dim: "Dim", dark: "Dark", magic: "Magic dark" };
+
+function drawLabel(t, key) {
+  const s = canvas.dimensions.uiScale;
+  const style = CONFIG.canvasTextStyle.clone();
+  style.fontSize = 20;
+  style.fill = key === "bright" ? 0x1a1a1a : 0xffffff;
+  style.strokeThickness = 0;
+  style.dropShadow = false;
+  const text = new foundry.canvas.containers.PreciseText(PILL_TEXT[key], style);
+  text.anchor.set(0.5);
+
+  const w = text.width + 16;
+  const h = text.height + 6;
+  const bg = new PIXI.Graphics();
+  bg.lineStyle(2, key === "dark" ? 0x9a9a9a : 0x000000, 1)
+    .beginFill(LEVELS[key].color, 0.95)
+    .drawRoundedRect(-w / 2, -h / 2, w, h, h / 2)
+    .endFill();
+
+  const pill = new PIXI.Container();
+  pill.addChild(bg, text);
+  pill.scale.set(s);
+  const gap = CONFIG.Canvas.objectBorderThickness * 0.75 * s;
+  const nameHeight = t.nameplate?.text ? t.nameplate.height : 0;
+  pill.position.set(t.x + t.w / 2, t.y + t.h + gap + nameHeight + (h * s) / 2 + 2 * s);
+  return pill;
 }
 
 const scheduleRender = foundry.utils.debounce(render, 120);
@@ -195,6 +201,7 @@ Hooks.on("canvasReady", () => {
   gfx.eventMode = "none";
   canvas.interface.addChildAt(gfx, 0);
   labels = new PIXI.Container();
+  labels.zIndex = 1050;
   labels.eventMode = "none";
   canvas.interface.addChild(labels);
   apply();

@@ -8,8 +8,9 @@ glance where it's bright, dim or dark.
 - **Darkness** (grey): no light reaches it
 - **Magical darkness** (purple): inside a darkness source
 
-Each of your own tokens also gets a small icon in its bottom-right corner showing the light level it's
-standing in, measured in 3D at the token's elevation.
+Each of your own tokens also gets a label under its name (Bright, Dim, Dark or Magic dark) showing
+the light level it's standing in, measured in 3D at the token's elevation. It's drawn above every token,
+so health bars, effects and neighbouring tokens don't cover it.
 
 The overlay is per user: each player turns it on or off for themselves with the **lightbulb** button in
 the Token controls. You can also bind a key to it under **Configure Controls**. Players only see squares
