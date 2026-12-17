@@ -32,6 +32,12 @@ Then enable **Light Levels Overlay** in your world under **Manage Modules**.
 
 - Foundry VTT 14
 
+## Feedback
+
+Ideas and bugs are welcome: [open an issue](https://github.com/mhyde777/light-levels/issues/new/choose) and pick
+**Feature request** or **Bug report**. This module doesn't take code contributions, so please don't
+open pull requests.
+
 ## License
 
 MIT
