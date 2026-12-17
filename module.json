@@ -1,0 +1,25 @@
+{
+  "id": "light-levels",
+  "title": "Light Levels Overlay",
+  "description": "Toggleable per-client overlay that tints each grid square by its 5e light level: bright, dim, darkness or magical darkness. Players only see squares in their tokens' line of sight.",
+  "version": "1.2.0",
+  "authors": [
+    {
+      "name": "mhyde777",
+      "url": "https://github.com/mhyde777"
+    }
+  ],
+  "url": "https://github.com/mhyde777/light-levels",
+  "manifest": "https://github.com/mhyde777/light-levels/releases/latest/download/module.json",
+  "download": "https://github.com/mhyde777/light-levels/releases/download/v1.2.0/module.zip",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "bugs": "https://github.com/mhyde777/light-levels/issues",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "esmodules": [
+    "scripts/light-levels.js"
+  ]
+}
